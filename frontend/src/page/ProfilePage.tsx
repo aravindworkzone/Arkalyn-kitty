@@ -1,5 +1,6 @@
+import { isAndroidApp } from "../helpers/androidApp";
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { useTranslation } from "react-i18next";
 import {
@@ -341,7 +342,7 @@ export default function ProfilePage() {
         {/* 6. Subscription strip — points at the per-group plans page rather than
             showing a tier, because an account has none: each group carries its
             own, and they can differ. */}
-        <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-raised p-4">
+        {!isAndroidApp && <section className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-surface-raised p-4">
           <div className="min-w-0">
             <p className="text-xs uppercase tracking-wide text-fg-muted">
               {t("profile.subscription", "Subscription")}
@@ -363,7 +364,7 @@ export default function ProfilePage() {
           >
             {t("profile.managePlans", "Manage")}
           </button>
-        </section>
+        </section>}
 
         {/* Subscription transactions (collapsible) */}
         <section className="space-y-3">
@@ -739,7 +740,10 @@ export default function ProfilePage() {
                 {t(
                   "profile.deleteWarning",
                   "This cannot be undone. Your account will be removed and you will be signed out.",
-                )}
+                )}{" "}
+                <Link to="/delete-account" className="font-medium underline underline-offset-2">
+                  {t("profile.deleteDetails", "What is erased and what is kept")}
+                </Link>
               </p>
               <label className="block text-xs font-medium text-fg-muted">
                 {t("profile.deleteConfirmLabel", 'Type "DELETE" to confirm')}
@@ -766,6 +770,10 @@ export default function ProfilePage() {
             </div>
           )}
         </section>
+
+        <Link to="/privacy" className="block text-center text-xs text-fg-muted hover:text-fg">
+          {t("landing.footer.privacy", "Privacy Policy")}
+        </Link>
       </PageContainer>
     </div>
   );

@@ -8,6 +8,7 @@ import type { PlanTier } from "../interface/subscription";
 import ContactModal from "../components/ContactModal";
 import { CookieSettingsLink } from "../components/consent";
 import type { ContactKind } from "../interface/contact";
+import { isAndroidApp } from "../helpers/androidApp";
 import useInstallPrompt, { isIos, isStandalone } from "../hooks/useInstallPrompt";
 
 type Mode = "summary" | "detailed";
@@ -101,7 +102,7 @@ function Nav() {
     [t("landing.nav.howItWorks"), "#how"],
     [t("landing.nav.whoFor"), "#who"],
     [t("landing.nav.features"), "#features"],
-    [t("landing.nav.pricing"), "#pricing"],
+    ...(isAndroidApp ? [] : [[t("landing.nav.pricing"), "#pricing"] as [string, string]]),
     [t("landing.nav.faq"), "#faq"],
   ];
 
@@ -686,9 +687,14 @@ function Footer({ onContact }: { onContact: (kind: ContactKind) => void }) {
           <span>© {new Date().getFullYear()} {t("brand")}</span>
           <div className="flex items-center gap-4">
             <CookieSettingsLink />
-            <Link to="/plans" className="hover:text-fg transition-colors">
-              {t("landing.nav.pricing")}
+            <Link to="/privacy" className="hover:text-fg transition-colors">
+              {t("landing.footer.privacy", "Privacy Policy")}
             </Link>
+            {!isAndroidApp && (
+              <Link to="/plans" className="hover:text-fg transition-colors">
+                {t("landing.nav.pricing")}
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -713,7 +719,7 @@ export default function LandingPage() {
       <HowItWorks />
       <WhoFor />
       <Features />
-      <Pricing />
+      {!isAndroidApp && <Pricing />}
       <FAQ />
       <FinalCTA />
       <Footer onContact={openContact} />

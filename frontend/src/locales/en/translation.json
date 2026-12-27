@@ -1,4 +1,8 @@
 {
+  "plansNotInApp": {
+    "title": "Plans can't be bought in this app",
+    "body": "Your groups keep the plan they already have, and everything it includes works here."
+  },
   "brand": "ArkalynKitty",
   "brandFull": "Arkalyn - Fin",
   "nav": {
@@ -224,6 +228,7 @@
       "reportCta": "Report a problem"
     },
     "footer": {
+      "privacy": "Privacy Policy",
       "cookieSettings": "Cookie settings"
     }
   },
@@ -793,6 +798,7 @@
     }
   },
   "profile": {
+    "deleteDetails": "What is erased and what is kept",
     "title": "Profile",
     "memberSince": "Member since {{date}}",
     "subscription": "Subscription",

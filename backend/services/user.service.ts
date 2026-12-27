@@ -4,6 +4,10 @@ import GroupMember from '../models/group_member.model';
 import User from '../models/user.model';
 import { AppError } from '../helpers/AppError';
 import Session from '../models/session.model';
+import Notification from '../models/notification.model';
+import PushSubscription from '../models/push_subscription.model';
+import PasswordReset from '../models/password_reset.model';
+import GroupInvite from '../models/group_invite.model';
 import { countActiveOwnedGroups, getEffectivePlan } from '../helpers/planLimits';
 import { BCRYPT_SALT_ROUNDS, type Plan } from '../config/constants';
 import { generateApiKey, apiKeyPrefixOf } from '../helpers/apiKey';
@@ -63,9 +67,12 @@ export const revokeApiKeyService = async (userId: mongoose.Types.ObjectId): Prom
 
 // Self-service account deletion. A SUPER_ADMIN of any still-open group is blocked
 // — those groups (and their pooled balances) would be orphaned — so the user must
-// close or hand them over first. Otherwise the account is marked DELETED (login is
-// already refused for that status), every session is revoked, and the user is
-// dropped from the groups they were a member of.
+// close or hand them over first.
+//
+// Otherwise the personal data is ERASED, not just hidden: Google Play requires it,
+// and the public /delete-account page promises it (keep the two in step). The user
+// row itself stays, renamed, because other members' expenses, splits and ledger
+// rows point at it. Freeing the email also lets the person sign up again.
 export const deleteAccountService = async (
     userId: mongoose.Types.ObjectId | string
 ): Promise<void> => {
@@ -80,11 +87,43 @@ export const deleteAccountService = async (
         );
     }
 
-    user.status = 'DELETED';
-    await user.save();
-
-    await Session.deleteMany({ userId: user._id });
-    await GroupMember.updateMany({ userId: user._id, isDeleted: false }, { $set: { isDeleted: true } });
+    const session = await mongoose.startSession();
+    try {
+        await session.withTransaction(async () => {
+            await User.updateOne(
+                { _id: user._id },
+                {
+                    $set: {
+                        name: 'Deleted user',
+                        // Required and unique, so it is replaced rather than unset.
+                        email: `deleted-${user._id}@deleted.invalid`,
+                        status: 'DELETED',
+                        lastLoginAt: null,
+                        apiKey: null,
+                        apiKeyPrefix: null,
+                        apiKeyCreatedAt: null,
+                    },
+                    $unset: { password: 1, googleId: 1 },
+                },
+                { session }
+            );
+            await Session.deleteMany({ userId: user._id }, { session });
+            await PushSubscription.deleteMany({ userId: user._id }, { session });
+            await PasswordReset.deleteMany({ userId: user._id }, { session });
+            await Notification.deleteMany({ recipient: user._id }, { session });
+            await GroupInvite.deleteMany(
+                { invitedUser: user._id, status: { $in: ['PENDING', 'PENDING_APPROVAL'] } },
+                { session }
+            );
+            await GroupMember.updateMany(
+                { userId: user._id, isDeleted: false },
+                { $set: { isDeleted: true } },
+                { session }
+            );
+        });
+    } finally {
+        await session.endSession();
+    }
 };
 
 // One row of the group list behind the dashboard cards. Mirrors the $project

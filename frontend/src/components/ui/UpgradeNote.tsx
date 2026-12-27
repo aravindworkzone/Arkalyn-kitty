@@ -1,6 +1,7 @@
 import { useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { cn } from "../../helpers/cn";
+import { isAndroidApp } from "../../helpers/androidApp";
 
 /**
  * The one way this app says "this group's plan is the reason you can't do that".
@@ -59,7 +60,7 @@ export default function UpgradeNote({
             )}
         >
             <span className="min-w-0 flex-1">{children}</span>
-            {canUpgrade && (
+            {canUpgrade && !isAndroidApp && (
                 <button
                     type="button"
                     onClick={() => navigate(groupId ? `/pricing?group=${groupId}` : "/pricing")}

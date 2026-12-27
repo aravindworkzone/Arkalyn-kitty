@@ -581,6 +581,8 @@ Writes go through the same services as the web app, so balance updates, ledger e
 
 - JWT access tokens with rotating refresh tokens stored hashed; HttpOnly cookies
 - Google OAuth with a single-use, HttpOnly `state` nonce; the token endpoints are pinned constants so a bad env value can't swap in a hostile issuer
+- **Deleting an account erases it.** `deleteAccountService` replaces the name with "Deleted user", drops the email, password, Google link and API key, and deletes sessions, push subscriptions, notifications and pending invites. The bare user row stays because other members' ledger rows point at it. The public `/privacy` and `/delete-account` pages describe this — change them together
+- **The Google Play app sells nothing.** It opens `/?app=android`; `helpers/androidApp.ts` remembers that for the session and hides every route to checkout, since Play does not allow Razorpay for digital plans
 - Account status enforced on **every** request — suspending an account invalidates its already-issued JWT on next use
 - Device/session cap (3 active sessions) enforced via the `session` collection
 - `helmet` and tiered `express-rate-limit` (global, auth, contact form) on the request pipeline
