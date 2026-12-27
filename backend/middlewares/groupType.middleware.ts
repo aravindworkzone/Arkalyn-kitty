@@ -19,9 +19,7 @@ import type { GroupPurpose } from '../models/group.model';
 // service, because the MCP server calls services directly and never passes
 // through a router. Adding it here as well only buys an earlier, cheaper failure.
 // `message` may be a function of the group's purpose, because more than one type
-// can lack the same feature for different reasons — a Reserve and a Chit both
-// refuse expenses, and a chit organiser told "a Reserve group does not record
-// expenses" learns nothing about the group they are actually in. A plain string
+// can lack the same feature for different reasons. A plain string
 // stays accepted for the gates whose answer is the same whatever the type.
 type DenialMessage = string | ((purpose: GroupPurpose | null | undefined) => string);
 
@@ -37,9 +35,8 @@ export const requireGroupTypeFeature = (feature: keyof GroupTypeFeatures, messag
         next();
     });
 
-// Recording spending is what a Reserve and a Chit group deliberately cannot do.
-// The reason differs — a Reserve bankrolls other groups, a Chit owes its wallet
-// to the next member in the rotation — so the message is resolved per request.
+// Recording spending is what a Chit group deliberately cannot do. A Reserve can,
+// but only through its super admin — createExpenseService checks that role.
 export const requireExpenseCapableGroup = requireGroupTypeFeature(
     'expenses',
     expensesDeniedMessage

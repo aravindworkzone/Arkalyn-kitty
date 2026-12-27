@@ -10,8 +10,7 @@ import type { GroupPurpose } from "../models/group.model";
 // Type is chosen at creation and never changes. There is no update route and no
 // settings control: the features a group has are a property of what it IS, not a
 // setting someone can flip. That immutability is what lets other subsystems trust
-// the type without re-checking history (a Reserve group has never held an
-// expense, so nothing has to be reconciled when the rule is enforced).
+// the type without re-checking history.
 export const GROUP_TYPES = ["FAMILY", "CHIT", "RESERVE"] as const;
 export type GroupType = typeof GROUP_TYPES[number];
 
@@ -27,15 +26,19 @@ export const groupTypeOf = (purpose?: GroupPurpose | null): GroupType =>
     purpose === "CHIT" ? "CHIT" : purpose === "RESERVE" ? "RESERVE" : "FAMILY";
 
 export interface GroupTypeFeatures {
-    // May record expenses, and may create EXPENSE categories. FAMILY only —
-    // both Reserve and Chit hold money that is spoken for elsewhere.
+    // May record expenses, and may create EXPENSE categories. Not CHIT, whose
+    // wallet is owed to the rotation.
     //
-    // Gates CREATION only. A group that already carries expenses — a Reserve from
-    // before the purpose meant anything, or a Chit created while this flag was
-    // still true — keeps them readable and editable, so a mistake can still be
+    // Gates CREATION only. A group that already carries expenses — a Chit created
+    // while this flag was still true — keeps them readable and editable, so a mistake can still be
     // corrected or unwound. Freezing history outright would strand money in a
     // group with no way to fix it.
     expenses: boolean;
+
+    // Only the SUPER_ADMIN may add or edit expenses. True for RESERVE, whose
+    // wallet backs the credit its Family groups spend: every expense lowers what
+    // they can borrow. Editing is included because raising an amount spends more.
+    superAdminExpensesOnly: boolean;
 
     // May be the SOURCE of a funding link: the group whose wallet bankrolls
     // another group's.
@@ -49,8 +52,8 @@ export interface GroupTypeFeatures {
     // another group's.
     //
     // The mirror of fundOthers, and true only for FAMILY. A link is a credit line
-    // the host spends against at expense time, so a host has to record
-    // expenses: a Reserve records none, and a chit balances only because each
+    // the host spends against at expense time, so a chit cannot hold one, and a
+    // Reserve lends rather than borrows. A chit balances only because each
     // member pays in exactly what they take out — a rupee arriving from outside
     // belongs to nobody in the rotation.
     //
@@ -100,8 +103,8 @@ export interface GroupTypeFeatures {
 // exactly that mistake, and the README calls it out as a known gap.
 export const GROUP_TYPE_FEATURES: Record<GroupType, GroupTypeFeatures> = {
     // The pooled-wallet baseline: everything the app did before types existed,
-    // and the only type that records ordinary spending.
-    FAMILY: { expenses: true, fundOthers: false, receiveFunding: true, manualWalletMoves: true, chit: false },
+    // and the only type where every member records spending.
+    FAMILY: { expenses: true, superAdminExpensesOnly: false, fundOthers: false, receiveFunding: true, manualWalletMoves: true, chit: false },
 
     // A chit fund, and ONLY a chit fund. Members contribute a fixed amount each
     // cycle and take turns receiving the pot; that is the whole group.
@@ -114,9 +117,9 @@ export const GROUP_TYPE_FEATURES: Record<GroupType, GroupTypeFeatures> = {
     // that has nothing to do with the chit. Households that want both keep a
     // Family group beside the chit; the two wallets stay separate, which is the
     // honest shape.
-    CHIT: { expenses: false, fundOthers: false, receiveFunding: false, manualWalletMoves: false, chit: true },
+    CHIT: { expenses: false, superAdminExpensesOnly: false, fundOthers: false, receiveFunding: false, manualWalletMoves: false, chit: true },
 
     // A vault: contributions in, funding out to other groups. It holds money on
-    // behalf of the groups it bankrolls, so it does not spend on its own account.
-    RESERVE: { expenses: false, fundOthers: true, receiveFunding: false, manualWalletMoves: true, chit: false },
+    // behalf of the groups it bankrolls, so only its super admin may spend from it.
+    RESERVE: { expenses: true, superAdminExpensesOnly: true, fundOthers: true, receiveFunding: false, manualWalletMoves: true, chit: false },
 };

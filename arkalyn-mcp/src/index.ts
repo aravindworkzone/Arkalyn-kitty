@@ -343,7 +343,8 @@ function buildServer(apiKey: string): McpServer {
     server.tool(
         "add_expense",
         "Records one expense in a group, deducting it from that group's pool balance. " +
-            "Any member can do this — no admin role needed. Defaults: paidBy = you, " +
+            "Any member can do this — no admin role needed — except in a RESERVE group, " +
+            "where only its SUPER_ADMIN can. Defaults: paidBy = you, " +
             "paymentType = Cash, date = today, so only group, title, amount and " +
             "category are actually required. The category is matched " +
             "case-insensitively, exact name first then partial. Fails if: no such " +

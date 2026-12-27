@@ -102,6 +102,7 @@ interface UserGroupRow {
     members: string[];
     role: string;
     barLength: number;
+    creditLimit: number;
     expenseCount: number;
     categoryCount: number;
     createdAt: string;
@@ -258,6 +259,9 @@ export const userGroupsService = async (userId: mongoose.Types.ObjectId) => {
                         0,
                     ],
                 },
+                // A Reserve's card measures its balance against this instead. $ifNull:
+                // groups from before the field existed lack it.
+                creditLimit: { $divide: [{ $ifNull: ['$group.creditLimit', 0] }, 100] },
                 expenseCount: { $size: '$expense' },
                 categoryCount: { $size: '$category' },
                 createdAt: {

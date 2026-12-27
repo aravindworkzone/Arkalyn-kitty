@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import MemberAvatars from "../ListMember";
 import RoleBadge from "../ui/RoleBadge";
+import ReserveLimitBar from "../ReserveLimitBar";
 import { groupTypeI18nKey, groupTypeLabel } from "../../helpers/groupTypes";
 import type { Group } from "../../interface/group";
 import type { ReserveCredit } from "../../interface/groupLink";
@@ -126,11 +127,15 @@ export default function GroupSummaryCard({ group, role, memberNames, totalContri
         </div>
       </div>
 
-      {/* Wallet remaining = balance ÷ contributed. On a Reserve, money lent to
-          Family groups lowers the balance though it is owed back, so the bar
-          would read "nearly spent" for money that is only out on loan — the
-          limit / lent out / available lines above say the true thing. */}
-      {!isReserve && (
+      {/* Wallet remaining = balance ÷ contributed. A Reserve is measured against
+          its fixed limit instead of what was paid in. */}
+      {isReserve ? (
+        <ReserveLimitBar
+          balance={group?.balance ?? 0}
+          creditLimit={group?.creditLimit ?? 0}
+          className="mb-4"
+        />
+      ) : (
       <div className="mb-4">
         <div className="flex items-center justify-between mb-1.5">
           <p className="text-theme-2xs uppercase tracking-widest text-fg-muted">{t("groupDetail.poolRemaining")}</p>

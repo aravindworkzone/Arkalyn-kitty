@@ -94,8 +94,7 @@ export const createCategoryService = async (data: {
 
     // A group that cannot record expenses has no use for an expense category — it
     // would be a bucket nothing can ever go into. CREDIT categories stay allowed
-    // for every type: a Reserve needs somewhere to file the contributions it
-    // receives, and a Chit files its cycle contributions the same way.
+    // for every type: a Chit still needs somewhere to file its cycle contributions.
     //
     // Gated on the resolved type rather than blanket-blocking category creation,
     // which is why this check lives in the service and not in router middleware:

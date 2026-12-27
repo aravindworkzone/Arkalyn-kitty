@@ -37,12 +37,18 @@ export const assertGroupTypeFeature = (
     if (!groupFeaturesOf(purpose)[feature]) throw new AppError(message, 403);
 };
 
-// Why THIS group cannot record expenses. Two types refuse expenses and they
-// refuse them for different reasons, so one sentence cannot serve both: a Reserve
-// holds money for the groups it bankrolls, while a Chit holds money the rotation
-// has already promised to a member. Telling a chit organiser that "a Reserve
-// group does not record expenses" names a type they did not create and offers no
-// way forward.
+// Throws 403 when the group's type reserves expenses for the super admin and the
+// caller is not one. A no-op for every other type.
+export const assertExpenseRole = (
+    purpose: GroupPurpose | null | undefined,
+    role: string | null | undefined
+): void => {
+    if (groupFeaturesOf(purpose).superAdminExpensesOnly && role !== 'SUPER_ADMIN') {
+        throw new AppError('Only the super admin can add or edit expenses in a Reserve group.', 403);
+    }
+};
+
+// Why THIS group cannot record expenses.
 //
 // Keyed on the resolved type so a legacy purpose lands on the FAMILY branch,
 // which is unreachable in practice — the caller only asks once the gate has
@@ -51,8 +57,6 @@ export const expensesDeniedMessage = (purpose?: GroupPurpose | null): string => 
     switch (groupTypeOf(purpose)) {
         case 'CHIT':
             return 'A Chit group only runs its chit fund. Its wallet is owed to whoever is next in the rotation, so it does not record spending of its own — keep everyday expenses in a Family group.';
-        case 'RESERVE':
-            return 'A Reserve group holds funds for other groups and does not record its own expenses.';
         default:
             return 'This group does not record expenses.';
     }
@@ -68,7 +72,7 @@ export const expenseCategoriesDeniedMessage = (purpose?: GroupPurpose | null): s
 export const receiveFundingDeniedMessage = (name?: string | null, purpose?: GroupPurpose | null): string => {
     const who = name ? `"${name}"` : 'That group';
     return groupTypeOf(purpose) === 'RESERVE'
-        ? `${who} is a Reserve group. Reserve credit is spent through expenses, and a Reserve records none — only a Family group can have a credit line.`
+        ? `${who} is a Reserve group. A Reserve lends credit and cannot borrow it — only a Family group can have a credit line.`
         : `${who} is a Chit group. A chit is funded only by its own members — outside money would belong to nobody in the rotation, so it cannot receive funding from another group.`;
 };
 

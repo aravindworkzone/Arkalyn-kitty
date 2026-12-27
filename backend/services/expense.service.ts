@@ -11,7 +11,7 @@ import { PAYMENT_TYPES, PaymentType } from "../models/expense.model";
 import { debitGroupBalance, refundGroupBalance } from "../helpers/balanceOps";
 import { findActiveFunderLink, drawOnCredit, releaseCredit } from "./groupLink.service";
 import { getGroupPlan, assertFeature } from "../helpers/planLimits";
-import { assertGroupTypeFeature, expensesDeniedMessage } from "../helpers/groupTypes";
+import { assertExpenseRole, assertGroupTypeFeature, expensesDeniedMessage, groupFeaturesOf } from "../helpers/groupTypes";
 import type { GroupPurpose } from "../models/group.model";
 
 interface ExpenseData {
@@ -107,9 +107,8 @@ export const createExpenseService = async (data: ExpenseData) => {
         throw new AppError("All fields are required", 400);
     }
 
-    // Only a Family group spends on its own account. A Reserve holds money for the
-    // groups it funds; a Chit holds money the rotation has already promised to a
-    // member. Gated here in the service rather than only on the router, because
+    // A Chit holds money the rotation has already promised to a member, so it
+    // records no expenses. Gated here in the service rather than only on the router, because
     // the MCP server's add_expense tool calls this function directly and never
     // passes through Express middleware.
     //
@@ -121,6 +120,14 @@ export const createExpenseService = async (data: ExpenseData) => {
         "expenses",
         expensesDeniedMessage(groupData.purpose)
     );
+
+    // A Reserve's wallet backs its Family groups' credit, so only its super admin
+    // spends from it. Looked up here for the same MCP reason, and only for a type
+    // that needs it.
+    if (groupFeaturesOf(groupData.purpose).superAdminExpensesOnly) {
+        const member = await GroupMembers.findOne({ groupId: groupData._id, userId, isDeleted: false }).select("role");
+        assertExpenseRole(groupData.purpose, member?.role);
+    }
 
     // Paid on credit, the money comes from the Reserve, so this group's own
     // balance is irrelevant; the credit limit and the Reserve's wallet are
@@ -428,6 +435,8 @@ export const updateExpenseService = async (data: ExpenseData & { expenseId: stri
         if (!isAdmin && !isPayer) {
             throw new AppError("You are not allowed to edit this expense", 403);
         }
+        // In a Reserve neither is enough: raising an amount spends more.
+        assertExpenseRole(groupData.purpose, member?.role);
 
         // Snapshot the old values (amount getter returns rupees) before mutating.
         const oldAmount = expense.amount;

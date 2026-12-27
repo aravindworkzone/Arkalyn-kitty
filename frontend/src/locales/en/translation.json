@@ -263,6 +263,8 @@
     "allClosed": "All your groups are closed"
   },
   "groupCard": {
+    "currentVsLimit": "Current amount / max limit",
+    "noLimit": "No limit set",
     "balance": "Balance",
     "poolRemaining": "Wallet remaining",
     "addExpense": "Add Expense",
@@ -302,7 +304,7 @@
       "TEAM": "Work & events",
       "OTHER": "Start blank",
       "CHIT": "A chit fund group — members contribute and take turns",
-      "RESERVE": "Holds money and funds your other groups. No expenses of its own"
+      "RESERVE": "Holds money and funds your other groups. Only the super admin adds expenses"
     },
     "step2": "Members",
     "membersAdded": "{{count}} added",
@@ -409,8 +411,8 @@
     "overLimitHint": "You can still save it — this is only a heads-up.",
     "ownWallet": "This group's wallet",
     "reserveLabel": "Reserve group",
-    "reserveTitle": "This group doesn't record expenses",
-    "reserveMessage": "A Reserve group holds funds for your other groups. Send money to a connected group and record the spending there.",
+    "reserveTitle": "Only the super admin can add expenses",
+    "reserveMessage": "A Reserve's money backs the credit of your other groups, so only its super admin can add or edit expenses here.",
     "reserveAction": "Back to group",
     "chitLabel": "Chit group",
     "chitTitle": "This group only runs its chit",

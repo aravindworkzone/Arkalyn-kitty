@@ -115,9 +115,9 @@ type is a superset of another:
 |---|---|---|---|---|---|
 | `FAMILY` | ✓ | — | — | ✓ | The pooled-wallet baseline: shared bills and everyday spending. The whole app as it was before types existed. |
 | `CHIT` | — | ✓ | — | — | A chit fund and nothing else — see [Chit Funds](#chit-funds). |
-| `RESERVE` | — | — | ✓ | — | A vault that works like a credit card for Family groups — see [Connected Groups](#connected-groups). It does not spend on its own account. |
+| `RESERVE` | Super admin only | — | ✓ | — | A vault that works like a credit card for Family groups — see [Connected Groups](#connected-groups). Its super admin can record expenses straight from its wallet. |
 
-A Chit group records **no expenses**, for the same reason a Reserve records none:
+A Chit group records **no expenses**:
 its wallet is not a shared spending pot. Every rupee in it is owed to whoever is
 next in the rotation, and the term only balances because each member pays in
 exactly what they take out — an ordinary expense would spend money the rotation
@@ -159,14 +159,14 @@ Two consequences worth stating:
 - **Restrictions bind creation, not history.** A group that predates a rule keeps
   its expenses readable, editable and deletable — only new ones are refused.
   Freezing them would strand money with no way to correct it. Starter categories
-  follow the same logic: `RESERVE` seeds `CREDIT` buckets and `CHIT` seeds none at
+  follow the same logic: `RESERVE` seeds `CREDIT` buckets plus one `EXPENSE` bucket ("General"), and `CHIT` seeds none at
   all, since an expense bucket nothing could ever go into is worse than no bucket
   — and a category cannot be deleted once anything references it.
-- **A refusal names the type that refused.** Two types decline expenses for
-  different reasons, so `expensesDeniedMessage()` resolves the sentence from the
-  group's own type rather than hardcoding one. Telling a chit organiser that "a
-  Reserve group does not record expenses" names a type they did not create and
-  offers them no way forward.
+- **A Reserve takes expenses only from its super admin.** Its wallet backs the
+  credit its Family groups spend, so each expense lowers what they can borrow.
+  `superAdminExpensesOnly` is enforced in the expense service
+  (`assertExpenseRole`), for adding **and** editing, since raising an amount
+  spends more. Admins can still delete one, which returns the money.
 
 ---
 
@@ -291,8 +291,8 @@ dates or interest — each link only tracks what that Family group owes
 (`Group.creditUsed`).
 
 **Both ends are gated by type.** Only a Reserve may lend (`fundOthers`), and only
-a Family group may borrow (`receiveFunding`): credit is spent through expenses, a
-Reserve records none, and a Chit's outside money would have no owner in its
+a Family group may borrow (`receiveFunding`): a Reserve lends
+rather than borrows, and a Chit's outside money would have no owner in its
 rotation. The link is consented to on both sides: an admin of the Family group
 requests it, and an admin of the Reserve approves. Both gates sit on
 **formation** (`/request` and `/approve`), and the host is re-checked on approve.
@@ -353,9 +353,9 @@ referencing a Group rather than a member); `removeCreditService` refuses them,
 because undoing one there would take money out of the Reserve without putting
 the Family group's debt back.
 
-**What a Reserve doesn't show.** No "Wallet remaining" bar (lent money lowers the
-balance though it is owed back — the limit / lent out / available lines say the
-true thing), no Expenses export sheet (it records none), and no upgrade
+**What a Reserve shows differently.** Its bar, on the overview and the group
+card, reads **current amount / max limit** (`balance ÷ creditLimit`, capped at
+100%) instead of "Wallet remaining", and there is no upgrade
 prompt on its plan chip (what a paid plan adds is for the groups that spend). Its
 Settlement tab warns how much is lent out before paying members.
 
@@ -387,9 +387,9 @@ Permissions are enforced at the middleware level, not just the UI. `loadGroup` r
 
 | Role | Capabilities |
 |---|---|
-| `MEMBER` | Add expenses, edit their own expenses, view balance/reports/history, request to leave |
-| `ADMIN` | All member actions + manage categories, invite and manage members, share/revoke the join link, approve join requests, manage group connections (Reserve: accept credit requests, set its credit limit; Family: send money to the Reserve), add contributions, settle members, edit or delete any expense |
-| `SUPER_ADMIN` | All admin actions + manage admin roles, close/clone/delete the group |
+| `MEMBER` | Add expenses and edit their own (not in a Reserve), view balance/reports/history, request to leave |
+| `ADMIN` | All member actions + manage categories, invite and manage members, share/revoke the join link, approve join requests, manage group connections (Reserve: accept credit requests, set its credit limit; Family: send money to the Reserve), add contributions, settle members, edit or delete any expense (in a Reserve: delete only) |
+| `SUPER_ADMIN` | All admin actions + add and edit expenses in a Reserve, manage admin roles, close/clone/delete the group |
 | `APP_OWNER` | Application-level administration across all accounts (see `admin.router`) |
 
 Expense editing is authorized inside the service rather than by route middleware, because the rule is *admin **or** the original payer* — which the role middleware alone cannot express.
