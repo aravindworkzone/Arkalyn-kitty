@@ -159,7 +159,8 @@ Two consequences worth stating:
 - **Restrictions bind creation, not history.** A group that predates a rule keeps
   its expenses readable, editable and deletable — only new ones are refused.
   Freezing them would strand money with no way to correct it. Starter categories
-  follow the same logic: `RESERVE` seeds `CREDIT` buckets plus one `EXPENSE` bucket ("General"), and `CHIT` seeds none at
+  follow the same logic: `RESERVE` seeds `CREDIT` buckets plus one `EXPENSE` bucket ("General", added on
+  first read to a Reserve that has none), and `CHIT` seeds none at
   all, since an expense bucket nothing could ever go into is worse than no bucket
   — and a category cannot be deleted once anything references it.
 - **A Reserve takes expenses only from its super admin.** Its wallet backs the

@@ -105,7 +105,8 @@ export default function CreateExpensePage() {
   const { data: paymentTypes = [], isLoading: pmLoading } =
     useGetPaymentMethodQuery();
   const { data: categories = [], isLoading: catLoading } =
-    useGetCategoriesQuery(groupId!, { skip: !groupId });
+    // Refetched on open: a list cached as empty would leave nothing to pick.
+    useGetCategoriesQuery(groupId!, { skip: !groupId, refetchOnMountOrArgChange: true });
   const { data: creditCategories = [], isLoading: creditCatLoading } =
     useGetCreditCategoriesQuery(groupId!, { skip: !groupId });
   const { data: groupMembers = [], isLoading: membersLoading } =

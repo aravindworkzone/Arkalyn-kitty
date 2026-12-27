@@ -360,7 +360,7 @@ function GroupNav({
     // Kept after the Members list was removed from the sidebar: this is still
     // where the Group Management badge's pending-leave count comes from.
     const { data: members = [] } = useGetGroupMembersQuery(groupId, { skip: !groupId });
-    const { data: categories = [], isLoading: catLoading } = useGetCategoriesQuery(groupId, { skip: !groupId });
+    const { data: categories = [] } = useGetCategoriesQuery(groupId, { skip: !groupId });
 
     const role = group?.role;
     const isAdmin = role === "SUPER_ADMIN" || role === "ADMIN";
@@ -390,9 +390,9 @@ function GroupNav({
     const hasExpenseHistory = categories.length > 0;
     const showExpenseSurfaces = canRecordExpenses || hasExpenseHistory;
 
-    // An expense needs a category. Shown optimistically while the list loads,
-    // matching the old bottom-bar behaviour.
-    const canAddExpense = mayAddExpenses && !isClosed && (catLoading || categories.length > 0);
+    // Not gated on having a category: the form offers to create one, while a
+    // disabled button here gives no reason and no way forward.
+    const canAddExpense = mayAddExpenses && !isClosed;
 
     // A chit group runs a rotation and nothing else, so three destinations that
     // make sense for a pooled wallet are dropped rather than left to render
@@ -552,9 +552,8 @@ function GroupNav({
 
                 {/* Hidden, not disabled, when the group's type or the user's role refuses expenses:
                     that can never be satisfied, and a permanently dead primary
-                    action is worse than no action. `disabled` stays for the cases
-                    that CAN resolve — a closed group, or one with no categories
-                    yet — where the control is telling the user what to fix. */}
+                    action is worse than no action. `disabled` stays for a
+                    closed group. */}
                 {mayAddExpenses && (
                     <SidebarNavItem
                         to={`/groups/${groupId}/expenses/new`}

@@ -169,7 +169,8 @@ export const cookieConsentConfig: CookieConsentConfig = {
     guiOptions: {
         // `equalWeightButtons` is deliberate, not cosmetic: a visually louder
         // "Accept all" than "Reject all" is treated as invalid consent.
-        consentModal: { layout: "box", position: "bottom left", equalWeightButtons: true },
+        // Right, not left: on the left it covers the sidebar's Add Expense button.
+        consentModal: { layout: "box", position: "bottom right", equalWeightButtons: true },
         preferencesModal: { layout: "box", equalWeightButtons: true },
     },
 

@@ -69,6 +69,28 @@ export const getOrCreateChitCreditCategory = (
         session
     );
 
+// The expense category every Reserve starts with.
+export const RESERVE_EXPENSE_CATEGORY = { name: 'General', color: '#64748b' } as const;
+
+// Give a Reserve its starter expense category when it has none. Reserves created
+// before the type recorded expenses were seeded with credit categories only, and
+// an expense needs a category, so their "New Expense" would stay disabled.
+//
+// An upsert, because the sidebar and the page may ask at the same moment.
+export const ensureReserveExpenseCategory = async (groupId: mongoose.Types.ObjectId) => {
+    if (await Category.exists({ groupId, ...EXPENSE_CATEGORY_FILTER, isDeleted: false })) return;
+    try {
+        await Category.updateOne(
+            { groupId, type: 'EXPENSE', name: RESERVE_EXPENSE_CATEGORY.name, isDeleted: false },
+            { $setOnInsert: { color: RESERVE_EXPENSE_CATEGORY.color } },
+            { upsert: true }
+        );
+    } catch (error: any) {
+        // The other request created it first.
+        if (error?.code !== 11000) throw error;
+    }
+};
+
 // A spend limit only means something on the expense side, and 0 is how the
 // client says "no limit" — normalise both to null.
 const normaliseLimit = (limitCents: number | null | undefined, type: CategoryType) => {
