@@ -1,7 +1,8 @@
-import { createCategoryService, updateCategoryService, deleteCategoryService, getCategoryDetailsService } from '../services/category.service';
+import { createCategoryService, updateCategoryService, deleteCategoryService, getCategoryDetailsService, ensureReserveExpenseCategory } from '../services/category.service';
 import { asyncHandler } from '../utils/asyncHandler';
 import { sendSuccess, sendCreated } from '../utils/response';
 import { AppError } from '../helpers/AppError';
+import { groupTypeOf } from '../config/groupTypeFeatures';
 import { emitToGroup } from '../sockets';
 import { SOCKET_EVENTS } from '../sockets/events';
 
@@ -66,6 +67,9 @@ export const getCategoryDetails = asyncHandler(async (req, res) => {
     if (!req.group?._id) throw new AppError('Group not found', 400);
 
     const type = req.query.type === 'CREDIT' ? 'CREDIT' : 'EXPENSE';
+    if (type === 'EXPENSE' && req.group.status !== 'CLOSED' && groupTypeOf(req.group.purpose) === 'RESERVE') {
+        await ensureReserveExpenseCategory(req.group._id);
+    }
     const categories = await getCategoryDetailsService(req.group._id, type);
     sendSuccess(res, { categories }, 'Categories fetched');
 });

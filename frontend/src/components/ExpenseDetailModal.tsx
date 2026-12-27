@@ -6,6 +6,7 @@ import type { Expense } from "../interface/expense";
 import { useExpenseModalHandlers } from "../handlers/useExpenseModalHandlers";
 import { useShareAsImage } from "../hooks/useShareAsImage";
 import { useGetUserQuery } from "../redux/api/auth";
+import type { GroupTypeFeatures } from "../interface/group";
 
 const Row = ({ label, children }: { label: string; children: React.ReactNode }) => (
   <div className="flex items-start justify-between gap-4 py-2.5 border-b border-line last:border-0">
@@ -27,7 +28,7 @@ export default function ExpenseDetailModal({
   onClose: () => void;
   role?: string;
   groupId?: string;
-  group?: { name?: string; displayId?: string } | null;
+  group?: { name?: string; displayId?: string; features?: GroupTypeFeatures } | null;
 }) {
   const {
     showRefund, setShowRefund,
@@ -53,8 +54,11 @@ export default function ExpenseDetailModal({
 
   const isAdmin = role === "SUPER_ADMIN" || role === "ADMIN";
   const canDelete = isAdmin;
-  // Admins can edit any expense; the payer can edit their own.
-  const canEdit = isAdmin || (!!currentUserId && expense?.paidBy._id === currentUserId);
+  // Admins can edit any expense; the payer can edit their own. In a Reserve only
+  // the super admin edits.
+  const canEdit = group?.features?.superAdminExpensesOnly
+    ? role === "SUPER_ADMIN"
+    : isAdmin || (!!currentUserId && expense?.paidBy._id === currentUserId);
 
   if (!expense) return null;
 

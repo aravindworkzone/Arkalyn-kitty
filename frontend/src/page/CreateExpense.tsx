@@ -60,7 +60,7 @@ import {
   clearExpenseDefaults,
 } from "../helpers/expenseDefaults";
 import { formatCents, limitStatus } from "../helpers/money";
-import { groupTypeOf, noExpensesCopy } from "../helpers/groupTypes";
+import { canAddExpenses, groupTypeOf, noExpensesCopy } from "../helpers/groupTypes";
 import { useFieldError } from "../hooks/useFieldError";
 import { useTranslation } from "react-i18next";
 
@@ -105,7 +105,8 @@ export default function CreateExpensePage() {
   const { data: paymentTypes = [], isLoading: pmLoading } =
     useGetPaymentMethodQuery();
   const { data: categories = [], isLoading: catLoading } =
-    useGetCategoriesQuery(groupId!, { skip: !groupId });
+    // Refetched on open: a list cached as empty would leave nothing to pick.
+    useGetCategoriesQuery(groupId!, { skip: !groupId, refetchOnMountOrArgChange: true });
   const { data: creditCategories = [], isLoading: creditCatLoading } =
     useGetCreditCategoriesQuery(groupId!, { skip: !groupId });
   const { data: groupMembers = [], isLoading: membersLoading } =
@@ -116,12 +117,11 @@ export default function CreateExpensePage() {
   const { data: groupLinks } = useGetGroupLinksQuery(groupId!, {
     skip: !groupId,
   });
-  // Reserve and Chit groups hold funds rather than spending them — a Reserve on
-  // behalf of the groups it bankrolls, a Chit on behalf of the next member in the
-  // rotation. `features` is resolved server-side; default to allowed while the
-  // group is still loading so the form never flickers into the blocked state for
-  // a group that records expenses perfectly well.
-  const blockNewExpense = !isEdit && groupDetails?.features?.expenses === false;
+  // A Chit records no expenses; a Reserve takes them, and edits to them, only from
+  // its super admin. A Chit's old expenses stay editable.
+  const blockExpenseForm =
+    (!isEdit || groupDetails?.features?.superAdminExpensesOnly === true) &&
+    !canAddExpenses(groupDetails?.features, groupDetails?.role);
   // Which of the two refused, so the screen below can say why. Resolved the same
   // way useGroupType does, off the payload already in hand.
   const blockedCopy = noExpensesCopy(groupDetails?.groupTypeName ?? groupTypeOf(groupDetails?.purpose));
@@ -688,14 +688,13 @@ export default function CreateExpensePage() {
     </span>
   );
 
-  // A Reserve or Chit group records no expenses. Guarded on the page itself, not
+  // Guarded on the page itself, not
   // only on the affordances that lead here, because this route is also reachable
   // by deep link and by the global keyboard shortcut — and the API would refuse
   // the save anyway, so the form must not pretend otherwise.
   //
-  // Creation only. Editing stays open: a group may already carry expenses from
-  // before its type refused them, and they have to remain correctable.
-  if (blockNewExpense) {
+  // See blockExpenseForm for who is refused.
+  if (blockExpenseForm) {
     return (
       <div className="min-h-screen bg-surface text-fg">
         <PageBackground />

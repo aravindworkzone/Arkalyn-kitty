@@ -35,8 +35,7 @@ export default function GroupDetailPage() {
 
   const { data: GroupDetails, isLoading: groupLoading, isError: groupError } =
     useGetGroupByIdQuery(groupId!, { skip: !groupId });
-  // Only a Family group records expenses; a Reserve's wallet belongs to the groups
-  // it bankrolls and a Chit's to the next member in the rotation. Neither can have
+  // A Chit's wallet belongs to the next member in the rotation, so it cannot have
   // spent anything today, so the feed is dropped rather than rendered empty — and
   // the request behind it is skipped rather than fetched for a panel that will not
   // appear. Expenses from before the type refused them stay reachable through the

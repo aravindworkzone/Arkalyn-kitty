@@ -95,8 +95,7 @@ export const createGroupService = async (data: { name: string; invitees: string[
                     name: c.name,
                     color: c.color,
                     isSpecial: c.isSpecial ?? false,
-                    // RESERVE seeds CREDIT buckets — it cannot record expenses,
-                    // so expense categories would be unusable in it.
+                    // RESERVE seeds mostly CREDIT buckets, so honour the type.
                     type: c.type ?? "EXPENSE",
                 })),
                 { session }

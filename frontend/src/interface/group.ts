@@ -20,6 +20,8 @@ export type GroupType = typeof GROUP_TYPES[number];
 export interface GroupTypeFeatures {
   // May record expenses and create expense categories.
   expenses: boolean;
+  // Only the SUPER_ADMIN may add or edit expenses. True for RESERVE.
+  superAdminExpensesOnly: boolean;
   // May be the source of a funding link — i.e. bankroll another group.
   fundOthers: boolean;
   // May be the host of a funding link — i.e. hold a credit line from a Reserve.
@@ -60,6 +62,8 @@ export interface Group {
   // Present on the single-group detail view; absent from the group-list cards.
   totalContribution?: number;
   barLength: number;
+  // A Reserve's fixed credit limit, in rupees; 0 when none is set.
+  creditLimit?: number;
   createdAt: string;
   role: "SUPER_ADMIN" | "ADMIN" | "MEMBER";
   status?: "ACTIVE" | "INACTIVE" | "CLOSED";

@@ -35,8 +35,9 @@ const router = express.Router();
 // the MCP server's add_expense tool (it calls the service directly and never
 // passes through this router).
 //
-// Create only. Update and delete below are deliberately ungated, so a Reserve
-// group that already carries expenses can still correct or unwind them.
+// Create only. Update and delete below are deliberately ungated, so a Chit group
+// that already carries expenses can still correct or unwind them. A Reserve's
+// super-admin-only rule is enforced in the service, for create and update both.
 router.post(
     '/create',
     validate({ body: createExpenseBodySchema }),

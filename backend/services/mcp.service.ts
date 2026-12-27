@@ -557,8 +557,8 @@ export interface McpAddExpenseInput {
 }
 
 // Adds an expense to one of the caller's groups. Any member may add an expense
-// (matching the web route, which has no role gate), but the group must be active
-// and the category must already exist.
+// (matching the web route), except in a Reserve, where createExpenseService only
+// accepts the super admin. The group must be active and the category must already exist.
 export const mcpAddExpenseService = async (userId: mongoose.Types.ObjectId, input: McpAddExpenseInput) => {
     const { group } = await resolveGroupForWrite(userId, input.group);
 

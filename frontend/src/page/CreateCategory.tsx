@@ -35,10 +35,8 @@ export default function CategoryPage() {
   const navigate = useNavigate();
   const { t, i18n } = useTranslation();
 
-  // A group that records no expenses — Reserve or Chit — has no use for an expense
-  // category: it would be a bucket nothing can go into. Both get the credit side
-  // only, which is the side each actually needs, to file the contributions it
-  // receives.
+  // A Chit records no expenses, so an expense category would be a bucket nothing
+  // can go into. It gets the credit side only, to file its contributions.
   const { features: groupFeatures } = useGroupType(groupId);
   const canRecordExpenses = groupFeatures.expenses;
 

@@ -14,15 +14,15 @@ import {
 // surfaces that only have a purpose, such as the group-list cards and the create
 // form.
 export const GROUP_TYPE_FEATURES: Record<GroupType, GroupTypeFeatures> = {
-  // The only type that records ordinary spending.
-  FAMILY: { expenses: true, fundOthers: false, receiveFunding: true, manualWalletMoves: true, chit: false },
+  // The only type where every member records spending.
+  FAMILY: { expenses: true, superAdminExpensesOnly: false, fundOthers: false, receiveFunding: true, manualWalletMoves: true, chit: false },
   // The chit subsystem and nothing else: the wallet is owed to whoever is next in
   // the rotation, so there is no spending of its own to record — and no outside
   // funding either, since a funded rupee belongs to nobody in the rotation.
-  CHIT: { expenses: false, fundOthers: false, receiveFunding: false, manualWalletMoves: false, chit: true },
-  // Lends to Family groups as a credit line; never borrows — credit is spent
-  // through expenses, and a Reserve records none.
-  RESERVE: { expenses: false, fundOthers: true, receiveFunding: false, manualWalletMoves: true, chit: false },
+  CHIT: { expenses: false, superAdminExpensesOnly: false, fundOthers: false, receiveFunding: false, manualWalletMoves: false, chit: true },
+  // Lends to Family groups as a credit line; never borrows. Its wallet backs that
+  // credit, so only its super admin records expenses.
+  RESERVE: { expenses: true, superAdminExpensesOnly: true, fundOthers: true, receiveFunding: false, manualWalletMoves: true, chit: false },
 };
 
 // Resolves a stored purpose to the type whose features apply. Every legacy
@@ -34,6 +34,15 @@ export const groupTypeOf = (purpose?: GroupPurpose | null): GroupType =>
 
 export const groupFeaturesOf = (purpose?: GroupPurpose | null): GroupTypeFeatures =>
   GROUP_TYPE_FEATURES[groupTypeOf(purpose)];
+
+// Whether this role may add expenses in a group with these features. Mirrors
+// createExpenseService. Allowed while `features` is still loading, so a Family
+// group's form never flickers into the blocked state.
+export const canAddExpenses = (
+  features: GroupTypeFeatures | undefined,
+  role: string | undefined,
+): boolean =>
+  !features || (features.expenses && (!features.superAdminExpensesOnly || role === "SUPER_ADMIN"));
 
 // The three tiles on the create form, and the labels every other surface reuses.
 // One list, so the form, the badges and the settings page can't drift — there
@@ -56,7 +65,7 @@ export const GROUP_TYPE_OPTIONS: {
   {
     value: "RESERVE",
     label: "Reserve",
-    hint: "Holds money and funds your other groups. No expenses of its own",
+    hint: "Holds money and funds your other groups. Only the super admin adds expenses",
   },
 ];
 
@@ -75,15 +84,11 @@ const GROUP_TYPE_LABELS: Record<GroupType, string> = {
 export const groupTypeLabel = (purpose?: GroupPurpose | null): string =>
   GROUP_TYPE_LABELS[groupTypeOf(purpose)];
 
-// Copy for the "this group records no expenses" screen, resolved from the type.
+// Copy for the "you can't add an expense here" screen, resolved from the type: a
+// Chit records none at all, a Reserve only takes them from its super admin.
 //
-// Two types refuse expenses and they refuse them for different reasons, so one
-// screen cannot serve both: a Reserve is told to spend in the group it funds, a
-// Chit is told to keep everyday costs in a Family group. Telling a chit organiser
-// about Reserve groups names a type they did not create and offers no way out.
-//
-// Mirrors expensesDeniedMessage in Backend/helpers/groupTypes.ts — same split,
-// same reasons — so the screen and the 403 that would follow say the same thing.
+// Mirrors expensesDeniedMessage and assertExpenseRole in
+// Backend/helpers/groupTypes.ts, so the screen and the 403 that would follow say the same thing.
 // Returns i18n keys WITH English fallbacks, the t(key, default) shape used
 // everywhere else here.
 export const noExpensesCopy = (type: GroupType) =>
@@ -101,10 +106,10 @@ export const noExpensesCopy = (type: GroupType) =>
         labelKey: "createExpense.reserveLabel",
         label: "Reserve group",
         titleKey: "createExpense.reserveTitle",
-        title: "This group doesn't record expenses",
+        title: "Only the super admin can add expenses",
         messageKey: "createExpense.reserveMessage",
         message:
-          "A Reserve group holds funds for your other groups. Send money to a connected group and record the spending there.",
+          "A Reserve's money backs the credit of your other groups, so only its super admin can add or edit expenses here.",
       };
 
 // The i18n key for a group's type badge.

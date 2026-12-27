@@ -2,7 +2,8 @@ import MemberAvatars from "./ListMember";
 import type { GroupCardProps } from "../interface/group";
 import { useTranslation } from "react-i18next";
 import RoleBadge from "../components/ui/RoleBadge"
-import { groupFeaturesOf, groupTypeI18nKey, groupTypeLabel } from "../helpers/groupTypes";
+import ReserveLimitBar from "./ReserveLimitBar";
+import { canAddExpenses, groupFeaturesOf, groupTypeI18nKey, groupTypeLabel } from "../helpers/groupTypes";
 
 const GroupCard = ({ group, onClick, onAddExpense, onToggleFavorite, isTogglingFavorite }: GroupCardProps) => {
   const { t } = useTranslation();
@@ -111,6 +112,9 @@ const GroupCard = ({ group, onClick, onAddExpense, onToggleFavorite, isTogglingF
       </div>
 
       {/* Progress bar */}
+      {typeFeatures.fundOthers ? (
+        <ReserveLimitBar balance={group.balance} creditLimit={group.creditLimit ?? 0} className="mb-5" />
+      ) : (
       <div className="mb-5">
         <div className="flex items-center justify-between mb-1.5">
           <p className="text-theme-2xs text-fg-muted uppercase tracking-wider">{t("groupCard.poolRemaining")}</p>
@@ -123,6 +127,7 @@ const GroupCard = ({ group, onClick, onAddExpense, onToggleFavorite, isTogglingF
           />
         </div>
       </div>
+      )}
 
       {/* Bottom row */}
       <div className="flex items-center justify-between">
@@ -134,7 +139,7 @@ const GroupCard = ({ group, onClick, onAddExpense, onToggleFavorite, isTogglingF
         </div>
 
         {/* An expense needs a category — hide the action until one exists. */}
-        {!isClosed && typeFeatures.expenses && group.categoryCount > 0 && (
+        {!isClosed && canAddExpenses(typeFeatures, group.role) && group.categoryCount > 0 && (
           <button
             onClick={(e) => {
               e.stopPropagation();

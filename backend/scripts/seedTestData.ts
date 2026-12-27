@@ -86,7 +86,7 @@ const GROUPS: GroupSpec[] = [
     // Only three members, so test4 can sit in the join-requests queue below.
     { name: 'Seed · Family Budget', purpose: 'FAMILY', owner: 2, others: [0, 1] },
     { name: 'Seed · Team Offsite', purpose: 'TEAM', owner: 3, others: [0, 1, 2] },
-    // A Chit runs its rotation and nothing else; like the Reserve below it records
+    // A Chit runs its rotation and nothing else; it records
     // no expenses, so it gets contributions and a wallet but no spend.
     //
     // Ten members, which is what a real chit looks like and what makes the board
@@ -99,8 +99,7 @@ const GROUPS: GroupSpec[] = [
         others: [1, 2, 3, 4, 5, 6, 7, 8, 9],
         plan: 'PRO',
     },
-    // A Reserve holds money and bankrolls other groups; it records no expenses,
-    // so it gets contributions and a wallet but no spend.
+    // A Reserve holds money and bankrolls other groups.
     { name: 'Seed · Reserve Pool', purpose: 'RESERVE', owner: 1, others: [0, 2] },
 ];
 
@@ -189,11 +188,11 @@ const seed = async () => {
         });
 
         // ── Categories ────────────────────────────────────────────────────────
-        // Does this group's type record expenses? Neither a Reserve nor a Chit
-        // does, so they get no expense categories and no spend below.
+        // Does this group's type record expenses? A Chit does not, so
+        // it gets no expense categories and no spend below.
         const recordsExpenses = groupFeaturesOf(spec.purpose).expenses;
 
-        // RESERVE's defaults are CREDIT buckets and CHIT has none at all, so each
+        // RESERVE's defaults are mostly CREDIT buckets and CHIT has none at all, so each
         // entry's own type is honoured rather than forced to EXPENSE, and both
         // insertMany calls below tolerate an empty list.
         const defaults = PURPOSE_DEFAULT_CATEGORIES[spec.purpose];

@@ -47,7 +47,7 @@ interface ExportPanelProps {
     subscription: PlanView | null | undefined;
     /** Only admins may export; hide the panel entirely for everyone else. */
     isAdmin: boolean;
-    /** False for a group that records no expenses (a Reserve): its Expenses sheet would always be empty. */
+    /** False for a group that records no expenses (a Chit): its Expenses sheet would always be empty. */
     recordsExpenses?: boolean;
 }
 
