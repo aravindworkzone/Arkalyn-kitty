@@ -1,3 +1,4 @@
+import { isAndroidApp } from "../../helpers/androidApp";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
@@ -171,7 +172,7 @@ export default function SidebarFooter({ user, collapsed = false, onNavigate }: S
                             {/* No tier badge here: plans belong to groups, and this
                                 menu is global chrome with no group in scope. The
                                 per-group tier is badged on each group card. */}
-                            <MenuItem
+                            {!isAndroidApp && <MenuItem
                                 onClick={() => go("/pricing")}
                                 label={t("nav.plans", "Plans & Billing")}
                                 icon={
@@ -179,7 +180,7 @@ export default function SidebarFooter({ user, collapsed = false, onNavigate }: S
                                         <path d="M1.5 4.5h10M3 1.5h7a1.5 1.5 0 011.5 1.5v7A1.5 1.5 0 0110 11.5H3A1.5 1.5 0 011.5 10V3A1.5 1.5 0 013 1.5z" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round" strokeLinejoin="round" />
                                     </svg>
                                 }
-                            />
+                            />}
 
                             {/* Only when the browser has offered installation —
                                 Chromium, not yet installed. */}

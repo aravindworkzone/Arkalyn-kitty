@@ -1,4 +1,8 @@
 {
+  "plansNotInApp": {
+    "title": "Plans can't be bought in this app",
+    "body": "Your groups keep the plan they already have, and everything it includes works here."
+  },
   "brand": "ArkalynKitty",
   "brandFull": "Arkalyn - Fin",
   "nav": {
@@ -224,6 +228,7 @@
       "reportCta": "Report a problem"
     },
     "footer": {
+      "privacy": "Privacy Policy",
       "cookieSettings": "Cookie settings"
     }
   },
@@ -335,6 +340,7 @@
     "invalidAmount": "Enter a valid amount",
     "actionFailed": "Something went wrong",
     "msg": {
+      "GROUP_BROADCAST": "{{actor}} sent a message in {{group}}",
       "GROUP_INVITE": "{{actor}} invited you to {{group}}",
       "INVITE_ACCEPTED": "{{actor}} joined {{group}}",
       "INVITE_REJECTED": "{{actor}} declined the invite to {{group}}",
@@ -793,6 +799,7 @@
     }
   },
   "profile": {
+    "deleteDetails": "What is erased and what is kept",
     "title": "Profile",
     "memberSince": "Member since {{date}}",
     "subscription": "Subscription",
@@ -923,6 +930,30 @@
     "left": "{{amount}} left",
     "over": "Over by {{amount}}",
     "progressLabel": "Spend against limit"
+  },
+  "broadcast": {
+    "label": "Broadcast",
+    "title": "Send a message",
+    "description": "Message the members of {{group}}. They get it as a notification.",
+    "titleLabel": "Title",
+    "titlePlaceholder": "e.g. Meeting on Sunday",
+    "messageLabel": "Message",
+    "messagePlaceholder": "Write your message…",
+    "sendTo": "Send to",
+    "allMembers": "All members",
+    "selected": "{{selected}} of {{total}} selected",
+    "you": "(You)",
+    "send": "Send",
+    "sending": "Sending…",
+    "sent_one": "Message sent to {{count}} member.",
+    "sent_other": "Message sent to {{count}} members.",
+    "partial": "Sent to {{sent}} members, but {{failed}} could not be reached.",
+    "needTitle": "Enter a title.",
+    "needMessage": "Enter a message.",
+    "needMembers": "Select at least one member.",
+    "membersFailed": "The member list could not be loaded. Refresh the page to try again.",
+    "failed": "The message could not be sent. Try again.",
+    "closed": "This group is closed, so messages can no longer be sent."
   },
   "sidebar": {
     "label": "Sidebar",

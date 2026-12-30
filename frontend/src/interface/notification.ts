@@ -10,7 +10,8 @@ export type NotificationType =
   | "LEAVE_REJECTED"
   | "ROLE_CHANGED"
   | "MEMBER_LEFT"
-  | "GROUP_DELETED";
+  | "GROUP_DELETED"
+  | "GROUP_BROADCAST";
 
 export interface NotificationItem {
   _id: string;

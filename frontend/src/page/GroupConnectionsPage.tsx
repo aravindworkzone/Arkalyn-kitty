@@ -1,3 +1,4 @@
+import { isAndroidApp } from "../helpers/androidApp";
 import { useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -347,12 +348,12 @@ export default function GroupConnectionsPage() {
                   "Reserve credit is a Pro feature. You can still see connections, repay what is owed, and remove settled ones."
                 )}
               </span>
-              <button
+              {!isAndroidApp && <button
                 onClick={() => navigate(`/pricing?group=${groupId}`)}
                 className="shrink-0 font-semibold underline underline-offset-2 hover:no-underline focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40 rounded"
               >
                 {t("connections.upgradeCta", "Upgrade this group")}
-              </button>
+              </button>}
             </div>
           )}
 

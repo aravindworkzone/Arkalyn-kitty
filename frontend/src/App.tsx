@@ -12,6 +12,7 @@ import CreateGroupPage from './page/CreateGroupPage'
 import GroupDetailPage from './page/GroupDetailPage'
 import GroupManagementPage from './page/GroupManagementPage'
 import GroupConnectionsPage from './page/GroupConnectionsPage'
+import BroadcastPage from './page/BroadcastPage'
 import ChitLayout from './components/chit/ChitLayout'
 import MyChitPage from './page/chit/MyChitPage'
 import ChitCyclesPage from './page/chit/ChitCyclesPage'
@@ -36,6 +37,10 @@ import RouteFade from './components/RouteFade'
 import ErrorBoundary from './components/ErrorBoundary'
 import TopProgressBar from './components/TopProgressBar'
 import NotFoundPage from './page/NotFoundPage'
+import PlansNotInApp from './page/PlansNotInApp'
+import PrivacyPolicyPage from './page/legal/PrivacyPolicyPage'
+import DeleteAccountPage from './page/legal/DeleteAccountPage'
+import { isAndroidApp } from './helpers/androidApp'
 import ShortcutHelp from './components/ShortcutHelp'
 import UseSocket from './hooks/socket'
 import useGlobalShortcuts from './hooks/useGlobalShortcuts'
@@ -78,7 +83,9 @@ function App() {
           <Route path="/register" element={<Registration />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/reset-password" element={<ResetPasswordPage />} />
-          <Route path="/plans" element={<SubscriptionPlansPage />} />
+          <Route path="/plans" element={isAndroidApp ? <PlansNotInApp /> : <SubscriptionPlansPage />} />
+          <Route path="/privacy" element={<PrivacyPolicyPage />} />
+          <Route path="/delete-account" element={<DeleteAccountPage />} />
         </Route>
 
         <Route element={<ProtectedRouter />}>
@@ -93,6 +100,7 @@ function App() {
             <Route path="/groups/new" element={<CreateGroupPage />} />
             <Route path="/groups/:groupId" element={<GroupDetailPage />} />
             <Route path="/groups/:groupId/manage" element={<GroupManagementPage />} />
+            <Route path="/groups/:groupId/broadcast" element={<BroadcastPage />} />
             <Route path="/groups/:groupId/connections" element={<GroupConnectionsPage />} />
             {/* The chit board is three pages under one shell. ChitLayout owns the
                 board query and the scheme-wide notices; each child renders one
@@ -113,7 +121,7 @@ function App() {
             <Route path="/groups/:groupId/credits" element={<AllCreditsPage />} />
             <Route path="/groups/:groupId/reports/categories" element={<CategoryReportPage />} />
             <Route path="/notifications" element={<NotificationsPage />} />
-            <Route path="/pricing" element={<PricingPage />} />
+            <Route path="/pricing" element={isAndroidApp ? <PlansNotInApp /> : <PricingPage />} />
             <Route path="/profile" element={<ProfilePage />} />
 
             <Route element={<AdminRoute />}>

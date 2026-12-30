@@ -24,7 +24,9 @@ export type NotificationType =
     // The two chit moments a member actually needs told about: their payment was
     // recorded, and their turn came round.
     | 'CHIT_DUE_RECORDED'
-    | 'CHIT_PAYOUT_RELEASED';
+    | 'CHIT_PAYOUT_RELEASED'
+    // A message the group's super admin wrote. Its title and text live in metadata.
+    | 'GROUP_BROADCAST';
 
 export const NOTIFICATION_TYPES: NotificationType[] = [
     'GROUP_INVITE',
@@ -47,6 +49,7 @@ export const NOTIFICATION_TYPES: NotificationType[] = [
     'GROUP_LINK_REPAID',
     'CHIT_DUE_RECORDED',
     'CHIT_PAYOUT_RELEASED',
+    'GROUP_BROADCAST',
 ];
 
 export interface INotification extends Document {

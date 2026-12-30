@@ -12,6 +12,8 @@ export interface CreateNotificationPayload {
     group: mongoose.Types.ObjectId | string;
     type: NotificationType;
     metadata?: Record<string, unknown>;
+    /** Replaces the generated push text, for notifications a person wrote. */
+    push?: { title: string; body: string };
 }
 
 /**
@@ -53,11 +55,16 @@ export const createNotification = async (payload: CreateNotificationPayload): Pr
         (typeof payload.metadata?.groupName === 'string' ? payload.metadata.groupName : null);
 
     void sendPushToUser(payload.recipient, {
-        title: groupName || 'Arkalyn Kitty',
-        body: notificationText({ type: payload.type, actorName: actor?.name, groupName }),
+        title: payload.push?.title ?? (groupName || 'Arkalyn Kitty'),
+        body:
+            payload.push?.body ??
+            notificationText({ type: payload.type, actorName: actor?.name, groupName }),
         url: '/notifications',
         // One live notification per group at a time in the OS tray: a burst of
-        // group activity should not bury the rest of the user's shade.
-        tag: `group:${String(payload.group)}`,
+        // group activity should not bury the rest of the user's shade. Written
+        // messages are the exception: a later event must not replace one unread.
+        tag: payload.push
+            ? `message:${String(notification._id)}`
+            : `group:${String(payload.group)}`,
     }).catch((err) => logger.warn({ err }, 'Push fan-out failed'));
 };

@@ -113,6 +113,14 @@ export const Chart = () => (
     </svg>
 );
 
+// A megaphone: the super admin's messages to the group.
+export const Megaphone = () => (
+    <svg {...S}>
+        <path d="M2.5 6.5v3h2.2l6.3 3.2V3.3L4.7 6.5H2.5z" {...stroke} />
+        <path d="M5 9.7l.9 3.5h1.6l-.7-2.6M13 6.6a2 2 0 010 2.8" {...stroke} />
+    </svg>
+);
+
 export const Settings = () => (
     <svg {...S}>
         <circle cx="8" cy="8" r="2.2" {...stroke} />

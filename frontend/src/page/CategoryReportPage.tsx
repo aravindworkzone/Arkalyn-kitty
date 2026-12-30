@@ -1,3 +1,4 @@
+import { isAndroidApp } from "../helpers/androidApp";
 import { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -277,6 +278,7 @@ export default function CategoryReportPage() {
                             return (
                             <button
                                 key={p}
+                                disabled={locked && isAndroidApp}
                                 onClick={() => (locked ? navigate(`/pricing?group=${groupId}`) : setPickedPreset(p))}
                                 title={locked ? t('reports.upgradeRange', 'Custom date ranges need Pro') : undefined}
                                 aria-pressed={!locked && preset === p}

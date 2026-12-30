@@ -60,6 +60,20 @@ export const globalRateLimiter = rateLimit({
     },
 });
 
+// Mount after verifyToken: it counts per account, not per IP, so one sender
+// cannot use up the allowance of others behind the same network.
+export const broadcastRateLimiter = rateLimit({
+    windowMs: RATE_LIMIT.BROADCAST_WINDOW_MS,
+    max: RATE_LIMIT.BROADCAST_MAX_REQUESTS,
+    standardHeaders: true,
+    legacyHeaders: false,
+    keyGenerator: (req) => String(req.user?._id),
+    message: {
+        success: false,
+        message: 'Too many messages sent. Please try again later.',
+    },
+});
+
 export const contactRateLimiter = rateLimit({
     windowMs: RATE_LIMIT.CONTACT_WINDOW_MS,
     max: RATE_LIMIT.CONTACT_MAX_REQUESTS,

@@ -1,3 +1,4 @@
+import { isAndroidApp } from "../helpers/androidApp";
 import { useState, useEffect, useId, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
@@ -122,7 +123,7 @@ export default function CloneGroupModal({
             >
               {isClosedSource ? t("cloneGroup.close", "Close") : t("cloneGroup.cancel", "Cancel")}
             </button>
-            {!isClosedSource && (
+            {!isClosedSource && !isAndroidApp && (
               <button
                 onClick={() => { onClose(); navigate(`/pricing?group=${sourceGroupId}`); }}
                 className="flex-1 rounded-xl py-2.5 text-sm font-semibold bg-brand-50 dark:bg-brand-500/80 border border-brand-200 dark:border-brand-500/50 text-fg hover:bg-brand-50 dark:bg-brand-500/90 active:bg-brand-500 transition"

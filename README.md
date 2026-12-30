@@ -541,6 +541,7 @@ Attribution stays user-keyed: a connected group that funds this one is a contrib
 
 - **socket.io** server (`backend/sockets`) and `socket.io-client` on the frontend push live updates for expenses, categories, balance, membership, roles, contributions, settlements, leave requests, group connections, and activity events.
 - **In-app notifications** cover the membership lifecycle — invites, join requests (emailed or via a join link), join approvals, leave requests, role changes, departures, and group deletion — plus the connection lifecycle: requested, approved, rejected, revoked, and funded.
+- **Broadcast** (`/groups/:groupId/broadcast`) lets a group's super admin write a title and message and send it to all or selected members. Each recipient gets a `GROUP_BROADCAST` notification: feed, live toast, and push.
 - A funding transfer changes two wallets, so `group:link:updated` is emitted to **both** group rooms; whichever side is on screen refetches.
 - **Transactional email** via Resend for password reset and the public contact form. Optional: without an API key the app still boots and email degrades to a logged warning.
 
@@ -581,6 +582,8 @@ Writes go through the same services as the web app, so balance updates, ledger e
 
 - JWT access tokens with rotating refresh tokens stored hashed; HttpOnly cookies
 - Google OAuth with a single-use, HttpOnly `state` nonce; the token endpoints are pinned constants so a bad env value can't swap in a hostile issuer
+- **Deleting an account erases it.** `deleteAccountService` replaces the name with "Deleted user", drops the email, password, Google link and API key, and deletes sessions, push subscriptions, notifications and pending invites. The bare user row stays because other members' ledger rows point at it. The public `/privacy` and `/delete-account` pages describe this — change them together
+- **The Google Play app sells nothing.** It opens `/?app=android`; `helpers/androidApp.ts` remembers that for the session and hides every route to checkout, since Play does not allow Razorpay for digital plans
 - Account status enforced on **every** request — suspending an account invalidates its already-issued JWT on next use
 - Device/session cap (3 active sessions) enforced via the `session` collection
 - `helmet` and tiered `express-rate-limit` (global, auth, contact form) on the request pipeline
@@ -599,7 +602,7 @@ RESTful routers mounted under `/api`:
 |---|---|
 | `/api/auth` | signup, login, refresh, logout, Google OAuth, password reset/change |
 | `/api/user` | profile, account deletion, user search, API key generation/revocation |
-| `/api/group` | create, close, clone, members, roles, contributions, settlement, leave flow, transactions, events, credits |
+| `/api/group` | create, close, clone, members, roles, contributions, settlement, leave flow, transactions, events, credits, broadcast messages |
 | `/api/invite` | send, accept, reject, approve, decline, pending queue |
 | `/api/joinlink` | create/rotate, revoke, read the group's link; preview a token and request to join |
 | `/api/grouplink` | request, approve, reject, revoke a funding link; send funds; list both directions |

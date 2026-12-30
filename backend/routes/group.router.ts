@@ -45,6 +45,9 @@ import {
 import { closeGroupBodySchema } from '../validators/groupClose.validator';
 import { paginationQuerySchema } from '../validators/common';
 import { getGroupClosePreview, closeGroup } from '../controllers/groupClose.controller';
+import { broadcastParamsSchema, sendBroadcastBodySchema } from '../validators/broadcast.validator';
+import { sendBroadcast } from '../controllers/broadcast.controller';
+import { broadcastRateLimiter } from '../middlewares/security.middleware';
 
 const router = express.Router();
 
@@ -184,6 +187,17 @@ router.post(
     ensureGroupActive,
     authorizeRole('SUPER_ADMIN'),
     closeGroup
+);
+
+router.post(
+    '/:groupId/broadcast',
+    validate({ params: broadcastParamsSchema, body: sendBroadcastBodySchema }),
+    verifyToken,
+    loadGroup,
+    ensureGroupActive,
+    authorizeRole('SUPER_ADMIN'),
+    broadcastRateLimiter,
+    sendBroadcast
 );
 
 router.get(

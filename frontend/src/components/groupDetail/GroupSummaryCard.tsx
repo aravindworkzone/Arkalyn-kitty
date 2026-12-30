@@ -7,6 +7,7 @@ import { groupTypeI18nKey, groupTypeLabel } from "../../helpers/groupTypes";
 import type { Group } from "../../interface/group";
 import type { ReserveCredit } from "../../interface/groupLink";
 import { hasUpgradeAvailable } from "../../helpers/plans";
+import { isAndroidApp } from "../../helpers/androidApp";
 
 interface Props {
   group: Group | undefined;
@@ -39,7 +40,7 @@ export default function GroupSummaryCard({ group, role, memberNames, totalContri
   // credit) is for the groups that spend — and the borrower pays for the
   // connection. So a Reserve shows its tier but is not offered an upgrade.
   const isReserve = group?.features?.fundOthers === true;
-  const canUpgrade = isAdmin && !isClosed && !isReserve && hasUpgradeAvailable(tier);
+  const canUpgrade = isAdmin && !isClosed && !isReserve && !isAndroidApp && hasUpgradeAvailable(tier);
 
   const tierChip =
     tier === "FREE"
