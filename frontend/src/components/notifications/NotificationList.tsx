@@ -10,7 +10,7 @@ import {
 import { useAcceptInviteMutation, useRejectInviteMutation } from "../../redux/api/invite";
 import type { NotificationItem } from "../../interface/notification";
 import { sanitizeAmount } from "../../helpers/validators";
-import { notificationMessage } from "../../helpers/notificationMessage";
+import { broadcastOf, notificationMessage } from "../../helpers/notificationMessage";
 import { Input } from "../ui";
 
 const useTimeAgo = () => {
@@ -143,6 +143,7 @@ export default function NotificationList() {
 
         {!isLoading &&
           notifications.map((n) => {
+            const broadcast = broadcastOf(n);
             const inviteId = inviteIdOf(n);
             const inviteResponse = inviteResponseOf(n);
             const isInvite = n.type === "GROUP_INVITE" && inviteId !== null && !inviteResponse;
@@ -167,7 +168,16 @@ export default function NotificationList() {
                     <span className="mt-1.5 w-1.5 h-1.5 rounded-full bg-brand-500 dark:bg-brand-400 shrink-0" />
                   )}
                   <div className={`min-w-0 flex-1 ${n.read ? "pl-4" : ""}`}>
-                    <p className="text-theme-sm text-fg leading-snug" translate="no">
+                    {broadcast && (
+                      <div className="mb-1.5 break-words" translate="no">
+                        <p className="text-theme-sm font-semibold text-fg leading-snug">{broadcast.title}</p>
+                        <p className="text-theme-sm text-fg mt-0.5 whitespace-pre-line">{broadcast.message}</p>
+                      </div>
+                    )}
+                    <p
+                      className={broadcast ? "text-theme-xs text-fg-muted" : "text-theme-sm text-fg leading-snug"}
+                      translate="no"
+                    >
                       {notificationMessage(n, t)}
                     </p>
                     <p className="text-theme-xs text-fg-muted mt-0.5" translate="no">

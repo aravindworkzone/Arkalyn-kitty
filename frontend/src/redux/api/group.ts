@@ -224,6 +224,19 @@ export const group = api.injectEndpoints({
                 { type: 'Category', id: groupId }
             ]
         }),
+        // No invalidatesTags: every recipient's "Notification" cache, the
+        // sender's own included, is refreshed by the socket listener.
+        sendBroadcast: builder.mutation<
+            { sent: number; failed: number },
+            { groupId: string; title: string; message: string; toAll: boolean; recipients: string[] }
+        >({
+            query: ({ groupId, ...body }) => ({
+                url: `/group/${groupId}/broadcast`,
+                method: 'POST',
+                body
+            }),
+            transformResponse: (res: { data: { sent: number; failed: number } }) => res.data
+        }),
         toggleFavorite: builder.mutation<{ isFavorite: boolean }, { groupId: string; isFavorite: boolean }>({
             query: (body) => ({ url: '/group/favorite', method: 'POST', body }),
             invalidatesTags: (_result, _error, arg) => [
@@ -235,6 +248,7 @@ export const group = api.injectEndpoints({
 })
 
 export const {
+    useSendBroadcastMutation,
     useCreateGroupMutation, useCloneGroupMutation, useGetGroupByIdQuery, useGetGroupMembersQuery,
     useGetLeftContributorsQuery,
     useGetBasicTransactionQuery, useGetTransactionQuery, useGetEventQuery,

@@ -38,6 +38,8 @@ const TEMPLATES: Record<NotificationType, (actor: string, group: string) => stri
     GROUP_LINK_REPAID: (a, g) => `${a} sent money to ${g}`,
     CHIT_DUE_RECORDED: (_a, g) => `Your chit payment was recorded in ${g}`,
     CHIT_PAYOUT_RELEASED: (_a, g) => `Your chit payout was released in ${g}`,
+    // Fallback only: a broadcast's push carries the text the super admin wrote.
+    GROUP_BROADCAST: (a, g) => `${a} sent a message in ${g}`,
 };
 
 const DEFAULT_MESSAGE = 'You have a new notification';

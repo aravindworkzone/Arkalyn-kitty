@@ -525,6 +525,19 @@ function GroupNav({
                     />
                 ))}
 
+                {/* Super admin only, matching the API, which also refuses
+                    messages in a closed group. No update dot: the page keeps no
+                    history to have changed. */}
+                {role === "SUPER_ADMIN" && !isClosed && (
+                    <SidebarNavItem
+                        to={`/groups/${groupId}/broadcast`}
+                        icon={<I.Megaphone />}
+                        label={t("broadcast.label", "Broadcast")}
+                        collapsed={collapsed}
+                        onClick={onNavigate}
+                    />
+                )}
+
                 {/* Every role, not just admins. This is now the ONLY route into
                     the management screen — the group screen's action bar became
                     a plain "open the sidebar" button — and a plain member needs

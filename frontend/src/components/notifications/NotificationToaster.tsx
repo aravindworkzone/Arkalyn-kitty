@@ -3,7 +3,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useTranslation } from "react-i18next";
 import { socket } from "../../socket/socket";
 import { SOCKET_EVENTS } from "../../socket/event";
-import { notificationMessage } from "../../helpers/notificationMessage";
+import { broadcastOf, notificationMessage } from "../../helpers/notificationMessage";
 import { isBacklogShown, markBacklogShown } from "../../helpers/notificationBacklog";
 import { useGetNotificationsQuery, useGetUnreadCountQuery } from "../../redux/api/notification";
 import type { NotificationItem } from "../../interface/notification";
@@ -165,7 +165,9 @@ export default function NotificationToaster() {
       className="fixed z-toast bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 sm:w-[360px]
         flex flex-col gap-2 pb-safe pointer-events-none"
     >
-      {visible.map((n) => (
+      {visible.map((n) => {
+        const broadcast = broadcastOf(n);
+        return (
         <div
           key={n._id}
           style={{ animation: "fadeUp 0.22s ease-out both" }}
@@ -192,9 +194,17 @@ export default function NotificationToaster() {
             className="min-w-0 flex-1 text-left rounded-md
               focus:outline-none focus-visible:ring-2 focus-visible:ring-brand-500/40"
           >
-            <p className="text-theme-sm text-fg leading-snug" translate="no">
-              {notificationMessage(n, t)}
-            </p>
+            {broadcast ? (
+              <div className="break-words" translate="no">
+                <p className="text-theme-xs text-fg-muted">{notificationMessage(n, t)}</p>
+                <p className="text-theme-sm font-semibold text-fg leading-snug mt-0.5">{broadcast.title}</p>
+                <p className="text-theme-sm text-fg leading-snug line-clamp-2">{broadcast.message}</p>
+              </div>
+            ) : (
+              <p className="text-theme-sm text-fg leading-snug" translate="no">
+                {notificationMessage(n, t)}
+              </p>
+            )}
             <p className="text-theme-xs text-fg-muted mt-0.5">
               {t("notifications.viewAll", "View all notifications")}
             </p>
@@ -213,7 +223,8 @@ export default function NotificationToaster() {
             </svg>
           </button>
         </div>
-      ))}
+        );
+      })}
     </div>
   );
 }

@@ -44,6 +44,9 @@ export const RATE_LIMIT = {
     // Contact form is public + sends email — keep it tight to deter spam/abuse.
     CONTACT_WINDOW_MS: 60 * 60 * 1000,
     CONTACT_MAX_REQUESTS: 5,
+    // Each broadcast can alert every member of a group, so cap them per sender.
+    BROADCAST_WINDOW_MS: 15 * 60 * 1000,
+    BROADCAST_MAX_REQUESTS: 20,
 } as const;
 
 export const DB_RETRY = {

@@ -21,4 +21,14 @@ export const notificationMessage = (n: NotificationItem, t: TFunction): string =
   return t([`notifications.msg.${n.type}`, "notifications.msg.default"], { actor, group });
 };
 
+/**
+ * The title and text of a message a super admin wrote (page/BroadcastPage.tsx),
+ * or null for every other notification. Shown as written, never translated.
+ */
+export const broadcastOf = (n: NotificationItem): { title: string; message: string } | null => {
+  if (n.type !== "GROUP_BROADCAST") return null;
+  const { title, message } = n.metadata ?? {};
+  return typeof title === "string" && typeof message === "string" ? { title, message } : null;
+};
+
 export default notificationMessage;

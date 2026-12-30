@@ -12,6 +12,7 @@ import CreateGroupPage from './page/CreateGroupPage'
 import GroupDetailPage from './page/GroupDetailPage'
 import GroupManagementPage from './page/GroupManagementPage'
 import GroupConnectionsPage from './page/GroupConnectionsPage'
+import BroadcastPage from './page/BroadcastPage'
 import ChitLayout from './components/chit/ChitLayout'
 import MyChitPage from './page/chit/MyChitPage'
 import ChitCyclesPage from './page/chit/ChitCyclesPage'
@@ -99,6 +100,7 @@ function App() {
             <Route path="/groups/new" element={<CreateGroupPage />} />
             <Route path="/groups/:groupId" element={<GroupDetailPage />} />
             <Route path="/groups/:groupId/manage" element={<GroupManagementPage />} />
+            <Route path="/groups/:groupId/broadcast" element={<BroadcastPage />} />
             <Route path="/groups/:groupId/connections" element={<GroupConnectionsPage />} />
             {/* The chit board is three pages under one shell. ChitLayout owns the
                 board query and the scheme-wide notices; each child renders one
